@@ -1,6 +1,7 @@
 import logging
 import json
 from datetime import datetime
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional
 
@@ -13,16 +14,27 @@ class RequestLogger:
         self.logger = logging.getLogger("api_requests")
         self.logger.setLevel(logging.INFO)
 
-        file_handler = logging.FileHandler(
-            self.log_dir / "requests.log", encoding="utf-8"
-        )
-        file_handler.setLevel(logging.INFO)
+        if not self.logger.handlers:
+            file_handler = RotatingFileHandler(
+                self.log_dir / "requests.log",
+                maxBytes=5 * 1024 * 1024,
+                backupCount=5,
+                encoding="utf-8",
+            )
+            file_handler.setLevel(logging.INFO)
 
-        formatter = logging.Formatter(
-            "%(asctime)s - %(levelname)s - %(message)s"
-        )
-        file_handler.setFormatter(formatter)
-        self.logger.addHandler(file_handler)
+            console_handler = logging.StreamHandler()
+            console_handler.setLevel(logging.INFO)
+
+            formatter = logging.Formatter(
+                "%(asctime)s - %(levelname)s - %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+            )
+            file_handler.setFormatter(formatter)
+            console_handler.setFormatter(formatter)
+
+            self.logger.addHandler(file_handler)
+            self.logger.addHandler(console_handler)
 
     def log_request(
         self,

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,6 +8,7 @@ from pathlib import Path
 from .config import settings
 from .api.routes.contact import router as contact_router
 from .api.routes.health import router as health_router
+from .exceptions import register_error_handlers
 
 STATIC_DIR = Path(__file__).parent.parent / "static"
 
@@ -36,16 +37,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+register_error_handlers(app)
+
 app.include_router(contact_router)
 app.include_router(health_router)
-
-
-@app.exception_handler(Exception)
-async def global_exception_handler(request, exc):
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "Внутренняя ошибка сервера", "status_code": 500},
-    )
 
 
 @app.get("/", include_in_schema=False)

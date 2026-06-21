@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Request, HTTPException
-from ...models.contact import ContactRequest, ContactResponse, ErrorResponse
+from fastapi import APIRouter, Request
+from ...models.contact import ContactRequest, ContactResponse, ErrorResponse, MetricsResponse
 from ...services.contact_service import contact_service
 from ...utils.rate_limiter import rate_limiter
+from ...exceptions import RateLimitError
 
 router = APIRouter(prefix="/api", tags=["Обращения"])
 
@@ -21,14 +22,6 @@ async def submit_contact(contact: ContactRequest, request: Request):
     client_ip = request.client.host if request.client else "unknown"
 
     if not rate_limiter.is_allowed(client_ip):
-        raise HTTPException(
-            status_code=429,
-            detail="Превышен лимит запросов. Пожалуйста, попробуйте позже.",
-        )
+        raise RateLimitError()
 
-    result = await contact_service.process_contact(contact, client_ip)
-
-    if not result.success:
-        raise HTTPException(status_code=500, detail=result.message)
-
-    return result
+    return await contact_service.process_contact(contact, client_ip)

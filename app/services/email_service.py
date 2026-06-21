@@ -15,7 +15,7 @@ class EmailService:
         self.email_to = settings.EMAIL_TO
         self.enabled = bool(self.smtp_user and self.smtp_password)
 
-    async def send_owner_notification(self, name: str, email: str, comment: str) -> bool:
+    async def send_owner_notification(self, name: str, email: str, comment: str, analysis_summary: str = "") -> bool:
         if not self.enabled:
             request_logger.log_error("Почтовый сервис не настроен")
             return False
@@ -29,6 +29,9 @@ Email: {email}
 Комментарий: {comment}
 
 ---
+AI-анализ:
+{analysis_summary}
+
 Автоматическое уведомление с лендинга разработчика.
 """
         return await self._send_email(self.email_to, subject, body)
