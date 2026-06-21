@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разработчик - Лендинг</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --success: #4ade80;
+            --error: #f87171;
+            --radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+        nav {
+            position: sticky; top: 0; z-index: 10;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+
+        section { padding: 80px 0; }
+
+        h1 { font-size: 2.75rem; font-weight: 800; line-height: 1.2; }
+        h2 { font-size: 1.75rem; font-weight: 700; margin-bottom: 32px; }
+
+        .hero { text-align: center; padding: 120px 0 80px; }
+        .hero h1 { color: var(--accent); }
+        .hero p { font-size: 1.2rem; color: var(--muted); margin-top: 16px; max-width: 600px; margin-inline: auto; }
+        .hero .cta { margin-top: 32px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block; padding: 12px 28px; border-radius: var(--radius);
+            font-size: 1rem; font-weight: 600; border: none; cursor: pointer;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: var(--bg); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-outline { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: var(--bg); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 28px;
+        }
+        .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .card p { color: var(--muted); font-size: 0.95rem; }
+        .card .icon { font-size: 2rem; margin-bottom: 12px; }
+
+        .skills-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .tag {
+            background: rgba(56, 189, 248, 0.1); color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.85rem;
+        }
+
+        form { display: flex; flex-direction: column; gap: 16px; }
+        label { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+        input, textarea {
+            width: 100%; padding: 12px 16px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            color: var(--text); font-size: 1rem; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 120px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+        .msg { padding: 12px 16px; border-radius: var(--radius); font-size: 0.9rem; }
+        .msg-ok { background: rgba(74, 222, 128, 0.1); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.3); }
+        .msg-err { background: rgba(248, 113, 113, 0.1); color: var(--error); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+        .ai-reply {
+            background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: var(--radius); padding: 16px; margin-top: 12px;
+            white-space: pre-wrap; font-size: 0.9rem; color: var(--muted);
+        }
+        .ai-reply strong { color: var(--accent); }
+
+        footer { padding: 32px 0; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+        footer .container { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .api-status { font-size: 0.8rem; color: var(--muted); }
+        .api-status.ok { color: var(--success); }
+
+        .fade-enter-active { transition: opacity 0.3s ease; }
+        .fade-enter-from { opacity: 0; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <nav>
+        <div class="container">
+            <div class="logo">Developer Landing API</div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Developer Landing API</h1>
+            <p>Тестовое задание - Backend API с AI-интеграцией, формой обратной связи и email-уведомлениями.</p>
+            <div class="cta">
+                <a href="#contact" class="btn btn-primary">Связаться</a>
+                <a href="/docs" class="btn btn-outline">API Docs</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2>О проекте</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="icon">&#9881;</div>
+                    <h3>Backend API</h3>
+                    <p>REST API на FastPython с валидацией, rate limiting, логированием и глобальной обработкой ошибок.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">&#129302;</div>
+                    <h3>AI-интеграция</h3>
+                    <p>Анализ тональности, классификация запросов и генерация ответов через OpenAI API с локальным fallback.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">&#128231;</div>
+                    <h3>Email-уведомления</h3>
+                    <p>Автоматическая отправка уведомлений владельцу и подтверждения пользователю через SMTP.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">&#128202;</div>
+                    <h3>Метрики и логи</h3>
+                    <p>Статистика запросов, логирование в JSON, health-check эндпоинт для мониторинга.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="stack">
+        <div class="container">
+            <h2>Стек технологий</h2>
+            <div class="skills-list">
+                <span class="tag">Python 3.11+</span>
+                <span class="tag">FastAPI</span>
+                <span class="tag">Pydantic</span>
+                <span class="tag">OpenAI API</span>
+                <span class="tag">SMTP / aiosmtplib</span>
+                <span class="tag">Vue 3</span>
+                <span class="tag">REST API</span>
+                <span class="tag">Swagger / OpenAPI</span>
+                <span class="tag">Rate Limiting</span>
+                <span class="tag">JSON Storage</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container">
+            <h2>Связаться со мной</h2>
+            <div class="grid-2">
+                <div>
+                    <p style="color: var(--muted); margin-bottom: 24px;">
+                        Заполните форму, и я свяжусь с вами. Ваше обращение будет проанализировано AI,
+                        и вы получите автоматический ответ на email.
+                    </p>
+                    <div class="card" style="margin-bottom: 16px;">
+                        <h3>Что происходит при отправке:</h3>
+                        <p style="margin-top: 8px;">
+                            1. Валидация данных<br>
+                            2. AI-анализ тональности<br>
+                            3. Сохранение в базу<br>
+                            4. Email-уведомление<br>
+                            5. Генерация AI-ответа
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <form @submit.prevent="submitForm">
+                        <div class="form-row">
+                            <div>
+                                <label for="name">Имя</label>
+                                <input id="name" v-model="form.name" placeholder="Иван Иванов" required>
+                            </div>
+                            <div>
+                                <label for="phone">Телефон</label>
+                                <input id="phone" v-model="form.phone" placeholder="+79001234567" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="email">Email</label>
+                            <input id="email" type="email" v-model="form.email" placeholder="ivan@example.com" required>
+                        </div>
+                        <div>
+                            <label for="comment">Сообщение</label>
+                            <textarea id="comment" v-model="form.comment" placeholder="Расскажите о вашем проекте или задайте вопрос..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" :disabled="sending" style="width: 100%;">
+                            {{ sending ? 'Отправка...' : 'Отправить' }}
+                        </button>
+                    </form>
+
+                    <div v-if="result" class="msg" :class="result.success ? 'msg-ok' : 'msg-err'" style="margin-top: 16px;">
+                        {{ result.message }}
+                    </div>
+                    <div v-if="result && result.ai_reply" class="ai-reply">
+                        <strong>AI-ответ:</strong><br>{{ result.ai_reply }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            Developer Landing API &mdash; Тестовое задание &mdash; {{ new Date().getFullYear() }}
+            <span class="api-status" :class="{ ok: apiStatus === 'healthy' }">API: {{ apiStatus }}</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+const { createApp, ref, reactive, onMounted } = Vue;
+
+createApp({
+    setup() {
+        const apiStatus = ref('checking...');
+        const sending = ref(false);
+        const result = ref(null);
+
+        const form = reactive({
+            name: '',
+            phone: '',
+            email: '',
+            comment: '',
+        });
+
+        const checkApi = async () => {
+            try {
+                const res = await fetch('/api/health');
+                if (res.ok) {
+                    const data = await res.json();
+                    apiStatus.value = data.status;
+                } else {
+                    apiStatus.value = 'offline';
+                }
+            } catch {
+                apiStatus.value = 'offline';
+            }
+        };
+
+        const submitForm = async () => {
+            sending.value = true;
+            result.value = null;
+
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: form.name,
+                        phone: form.phone,
+                        email: form.email,
+                        comment: form.comment,
+                    }),
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    result.value = data;
+                    form.name = '';
+                    form.phone = '';
+                    form.email = '';
+                    form.comment = '';
+                } else {
+                    result.value = {
+                        success: false,
+                        message: data.detail || 'Ошибка отправки',
+                    };
+                }
+            } catch (e) {
+                result.value = {
+                    success: false,
+                    message: 'Не удалось подключиться к серверу',
+                };
+            } finally {
+                sending.value = false;
+            }
+        };
+
+        onMounted(checkApi);
+
+        return { apiStatus, form, sending, result, submitForm };
+    },
+}).mount('#app');
+</script>
+</body>
+</html>
