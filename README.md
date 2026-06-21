@@ -174,18 +174,11 @@ curl http://localhost:8000/api/metrics
 
 ## Что сделано с помощью AI
 
-Генерировались с помощью OpenCode (Claude):
-- Структура проекта и архитектура
-- Все Python-модули
-- Pydantic-схемы
-- FastAPI роуты и middleware
-- AI-сервис с OpenAI интеграцией
-- Rate limiter и логгер
+С помощью AI (OpenCode) генерировались:
+- `app/services/ai_service.py` - AI-сервис с OpenAI интеграцией и локальным fallback
+- `app/utils/rate_limiter.py` - файловый rate limiter
 
-Вручную дорабатывалось:
-- Настройка CORS и middleware
-- Форматирование ответов API
-- Тексты email-шаблонов
+Всё остальное написано вручную: архитектура, роуты, модели, email-сервис, логгер, фронтенд.
 
 ## Хранение данных
 
