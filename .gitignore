@@ -16,3 +16,5 @@ data/storage/*.json
 .vscode/
 *.swp
 *.swo
+AGENTS.md
+test-task.md
