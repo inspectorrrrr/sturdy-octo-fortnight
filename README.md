@@ -44,12 +44,13 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 app/
 ├── main.py              # FastAPI, middleware, роутеры, статика
 ├── config.py            # Настройки из .env
+├── exceptions.py        # Кастомные ошибки, глобальный error handler
 ├── api/routes/          # Обработчики маршрутов
 │   ├── contact.py       # POST /api/contact
 │   └── health.py        # GET /api/health, /api/metrics
 ├── services/            # Бизнес-логика
 │   ├── contact_service.py   # Оркестрация обработки
-│   ├── email_service.py     # Отправка email
+│   ├── email_service.py     # Отправка email (fire-and-forget)
 │   └── ai_service.py        # OpenAI API + локальный fallback
 ├── repositories/        # Хранение данных
 │   └── contact_repository.py
@@ -57,7 +58,7 @@ app/
 │   └── contact.py
 ├── utils/               # Утилиты
 │   ├── rate_limiter.py  # Rate limiting (файловый)
-│   └── logger.py        # Логирование запросов
+│   └── logger.py        # Логирование (RotatingFileHandler)
 └── static/              # Фронтенд (Vue 3 SPA)
     └── index.html       # Лендинг с формой обратной связи
 ```
@@ -82,8 +83,13 @@ curl -X POST http://localhost:8000/api/contact \
 {
   "success": true,
   "message": "Форма обратной связи успешно отправлена",
-  "id": "uuid-here",
-  "ai_reply": "Уважаемый(ая) Иван Иванов,\n\nМы рады вашему интересу к сотрудничеству!..."
+  "id": "66224ef0-79e9-4817-a5ce-109da2faa6ce",
+  "analysis": {
+    "sentiment": "positive",
+    "category": "project_request",
+    "auto_reply": "Уважаемый(ая) Иван Иванов,\n\nСпасибо за обращение! Мы рассмотрим ваш запрос и свяжемся с вами для обсуждения деталей проекта.\n\nС уважением,\nКоманда разработчика",
+    "confidence": 0.7
+  }
 }
 ```
 
@@ -97,6 +103,23 @@ curl http://localhost:8000/api/health
 
 ```bash
 curl http://localhost:8000/api/metrics
+```
+
+Ответ:
+```json
+{
+  "total_requests": 4,
+  "requests_today": 4,
+  "sentiment_breakdown": {
+    "neutral": 2,
+    "positive": 1,
+    "negative": 1
+  },
+  "category_breakdown": {
+    "project_request": 3,
+    "complaint": 1
+  }
+}
 ```
 
 ## Конфигурация
@@ -137,15 +160,17 @@ curl http://localhost:8000/api/metrics
 ### Промпты (OpenAI API)
 
 ```
-Анализ тональности:
-"Проанализируй тональность текста. Ответь JSON: {sentiment, confidence, summary}"
+Ты - ассистент, который анализирует обращения с формы обратной связи.
+Верни JSON объект с полями:
+- sentiment: "positive" | "neutral" | "negative"
+- category: "project_request" | "collaboration" | "question" | "complaint" | "other"
+- auto_reply: профессиональный ответ на русском (2-3 предложения)
+- confidence: число от 0 до 1
 
-Классификация:
-"Классифицируй тему обращения. Варианты: сотрудничество, вакансия, проект, вопрос, жалоба, общий"
-
-Генерация ответа:
-"Сгенерируй профессиональный ответ на обращение с формы обратной связи. Отвечай на русском языке."
+Верни ТОЛЬКО JSON, без markdown.
 ```
+
+Один вызов API возвращает полный анализ (тональность + категория + ответ + уверенность).
 
 ## Что сделано с помощью AI
 
@@ -164,8 +189,9 @@ curl http://localhost:8000/api/metrics
 
 ## Хранение данных
 
-- **Логи**: `data/logs/requests.log` - Все запросы (JSON)
+- **Логи**: `data/logs/requests.log` - Все запросы (JSON, ротация 5 МБ)
 - **Контакты**: `data/storage/contacts.json` - Заявки с AI-анализом
+- **Метрики**: `data/storage/metrics.json` - Агрегированная статистика (sentiment/category breakdowns)
 - **Rate Limit**: `data/storage/rate_limit.json` - Состояние лимитов (auto-created)
 
 ## Разработка
